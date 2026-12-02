@@ -73,6 +73,7 @@ const postJSON = (path, body) =>
 let toastTimer;
 function toast(text) {
   const t = $("#toast");
+  if (!t) return;
   t.textContent = text;
   t.hidden = false;
   clearTimeout(toastTimer);
@@ -80,15 +81,20 @@ function toast(text) {
 }
 
 const messages = $("#messages");
-function scrollDown() { messages.scrollTop = messages.scrollHeight; }
+function scrollDown() {
+  if (!messages) return;
+  messages.scrollTop = messages.scrollHeight;
+}
 
 // ----------------------------------------------------------------- messages
 function userMessage(text) {
+  if (!messages) return;
   messages.append(h("div", { class: "msg user" }, h("div", { class: "bubble", text })));
   scrollDown();
 }
 
 function botMessage(...content) {
+  if (!messages) return h("div", { class: "stack" });
   const stack = h("div", { class: "stack" });
   for (const c of content) if (c) stack.append(c);
   const row = h("div", { class: "msg bot" }, stack);
@@ -104,8 +110,10 @@ function typing(labels) {
   const label = h("span", { text: labels[0] });
   const row = h("div", { class: "msg bot" },
     h("div", { class: "bubble typing" }, h("span", { class: "dots" }, h("i"), h("i"), h("i")), label));
-  messages.append(row);
-  scrollDown();
+  if (messages) {
+    messages.append(row);
+    scrollDown();
+  }
   let i = 0;
   const timer = setInterval(() => { i = Math.min(i + 1, labels.length - 1); label.textContent = labels[i]; }, 3500);
   return () => { clearInterval(timer); row.remove(); };
@@ -340,7 +348,10 @@ function openContact(c) {
 
   async function generate() {
     localStorage.setItem("hb_name", nameIn.value); localStorage.setItem("hb_company", companyIn.value);
-    $("#setName").value = nameIn.value; $("#setCompany").value = companyIn.value;
+    const setNameEl = $("#setName");
+    const setCompanyEl = $("#setCompany");
+    if (setNameEl) setNameEl.value = nameIn.value;
+    if (setCompanyEl) setCompanyEl.value = companyIn.value;
     status.textContent = "Writing a draft…";
     regenBtn.disabled = true;
     try {
@@ -394,7 +405,9 @@ async function sendMessage(text) {
   text = text.trim();
   if (!text || state.busy) return;
   state.busy = true;
-  $("#sendBtn").disabled = true;
+  const sendBtn = $("#sendBtn");
+  const msgEl = $("#msg");
+  if (sendBtn) sendBtn.disabled = true;
   userMessage(text);
   const stop = typing(["Understanding your requirements…", "Searching GitHub…", "Reading profiles…", "Ranking the best matches…"]);
   try {
@@ -407,8 +420,8 @@ async function sendMessage(text) {
     botMessage(notice(e.message, true));
   } finally {
     state.busy = false;
-    $("#sendBtn").disabled = false;
-    $("#msg").focus();
+    if (sendBtn) sendBtn.disabled = false;
+    if (msgEl) msgEl.focus();
   }
 }
 
@@ -444,7 +457,8 @@ async function uploadFiles(fileList) {
     botMessage(notice(e.message, true));
   } finally {
     state.busy = false;
-    $("#cvInput").value = "";
+    const cvInput = $("#cvInput");
+    if (cvInput) cvInput.value = "";
   }
 }
 
@@ -452,8 +466,10 @@ async function uploadFiles(fileList) {
 async function refreshSidebar() {
   try {
     const { items } = await api("/api/shortlist");
-    $("#shortCount").textContent = items.length;
+    const countEl = $("#shortCount");
     const box = $("#shortList");
+    if (countEl) countEl.textContent = items.length;
+    if (!box) return;
     box.replaceChildren();
     if (!items.length) {
       box.append(h("p", { class: "empty", text: "No one yet. Press Shortlist on a candidate and they appear here and in the HR sheet." }));
@@ -486,6 +502,7 @@ async function loadStatus() {
   try {
     const s = await api("/api/status");
     const pills = $("#statusPills");
+    if (!pills) return;
     pills.replaceChildren(
       h("span", { class: "pill " + (s.groq ? "ok" : "warn"), text: s.groq ? "Groq AI connected" : "Groq key missing (basic mode)" }),
       h("span", { class: "pill " + (s.github_token ? "ok" : "warn"), text: s.github_token ? "GitHub token set" : "GitHub token missing" }));
@@ -502,41 +519,69 @@ const EXAMPLES = [
 
 function init() {
   const sug = $("#suggestions");
-  EXAMPLES.forEach((t) => sug.append(h("button", { type: "button", text: t.length > 48 ? t.slice(0, 46) + "…" : t, title: t, onclick: () => sendMessage(t) })));
+  if (sug) {
+    EXAMPLES.forEach((t) => sug.append(h("button", { type: "button", text: t.length > 48 ? t.slice(0, 46) + "…" : t, title: t, onclick: () => sendMessage(t) })));
+  }
 
-  $("#composer").addEventListener("submit", (e) => {
-    e.preventDefault();
-    const input = $("#msg");
-    const text = input.value;
-    input.value = "";
-    sendMessage(text);
-  });
-  $("#cvInput").addEventListener("change", (e) => uploadFiles(e.target.files));
+  const composer = $("#composer");
+  if (composer) {
+    composer.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const input = $("#msg");
+      if (!input) return;
+      const text = input.value;
+      input.value = "";
+      sendMessage(text);
+    });
+  }
+
+  const cvInput = $("#cvInput");
+  if (cvInput) cvInput.addEventListener("change", (e) => uploadFiles(e.target.files));
 
   const chat = $("#chatPane");
-  ["dragenter", "dragover"].forEach((ev) => chat.addEventListener(ev, (e) => { e.preventDefault(); chat.classList.add("dragging"); }));
-  ["dragleave", "drop"].forEach((ev) => chat.addEventListener(ev, (e) => { e.preventDefault(); if (ev === "drop" || e.target === $("#dropVeil")) chat.classList.remove("dragging"); }));
-  chat.addEventListener("drop", (e) => uploadFiles(e.dataTransfer.files));
+  if (chat) {
+    ["dragenter", "dragover"].forEach((ev) => chat.addEventListener(ev, (e) => { e.preventDefault(); chat.classList.add("dragging"); }));
+    ["dragleave", "drop"].forEach((ev) => chat.addEventListener(ev, (e) => { e.preventDefault(); if (ev === "drop" || e.target === $("#dropVeil")) chat.classList.remove("dragging"); }));
+    chat.addEventListener("drop", (e) => uploadFiles(e.dataTransfer.files));
+  }
 
-  $("#setName").value = localStorage.getItem("hb_name") || "";
-  $("#setCompany").value = localStorage.getItem("hb_company") || "";
-  $("#setName").addEventListener("input", (e) => localStorage.setItem("hb_name", e.target.value));
-  $("#setCompany").addEventListener("input", (e) => localStorage.setItem("hb_company", e.target.value));
+  const setName = $("#setName");
+  const setCompany = $("#setCompany");
+  if (setName) {
+    setName.value = localStorage.getItem("hb_name") || "";
+    setName.addEventListener("input", (e) => localStorage.setItem("hb_name", e.target.value));
+  }
+  if (setCompany) {
+    setCompany.value = localStorage.getItem("hb_company") || "";
+    setCompany.addEventListener("input", (e) => localStorage.setItem("hb_company", e.target.value));
+  }
 
-  $("#sideToggle").addEventListener("click", () => $("#side").classList.add("open"));
-  $("#sideClose").addEventListener("click", () => $("#side").classList.remove("open"));
-  $("#resetRejected").addEventListener("click", async () => {
-    const r = await postJSON("/api/reset-rejected", {});
-    toast(r.restored ? `${r.restored} rejected candidate(s) will show up again` : "No rejected candidates");
-  });
+  const sideToggle = $("#sideToggle");
+  const sideClose = $("#sideClose");
+  const side = $("#side");
+  if (sideToggle && side) sideToggle.addEventListener("click", () => side.classList.add("open"));
+  if (sideClose && side) sideClose.addEventListener("click", () => side.classList.remove("open"));
 
-  botMessage(h("div", { class: "bubble", text:
-    "Hi! I'm HireBot. Tell me who you need in plain English, like \"I want a 3 year experienced Python developer in Islamabad\".\n\n" +
-    "I search GitHub live for Pakistani developers, read any CVs you upload (PDF, scan or photo), and rank everyone by how well they fit. " +
-    "Then you can shortlist, reject or email them." }));
+  const resetRejected = $("#resetRejected");
+  if (resetRejected) {
+    resetRejected.addEventListener("click", async () => {
+      const r = await postJSON("/api/reset-rejected", {});
+      toast(r.restored ? `${r.restored} rejected candidate(s) will show up again` : "No rejected candidates");
+    });
+  }
+
+  // Only append the default bot intro if #messages exists and has no custom intro content yet
+  if (messages && messages.children.length === 0) {
+    botMessage(h("div", { class: "bubble", text:
+      "Hi! I'm HireBot. Tell me who you need in plain English, like \"I want a 3 year experienced Python developer in Islamabad\".\n\n" +
+      "I search GitHub live for Pakistani developers, read any CVs you upload (PDF, scan or photo), and rank everyone by how well they fit. " +
+      "Then you can shortlist, reject or email them." }));
+  }
+
   loadStatus();
   refreshSidebar();
-  $("#msg").focus();
+  const msgEl = $("#msg");
+  if (msgEl) msgEl.focus();
 }
 
 init();

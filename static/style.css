@@ -6,6 +6,10 @@
   --line: #E4E8F1;
   --primary: #4338CA;
   --primary-soft: #ECEBFB;
+  --ribbon-from: #1D4ED8;
+  --ribbon-to: #1E3A8A;
+  --ribbon-pill-bg: rgba(255, 255, 255, 0.14);
+  --ribbon-pill-border: rgba(255, 255, 255, 0.28);
   --mint: #0E9F85;
   --mint-soft: #E2F6F1;
   --amber: #C98300;
@@ -23,25 +27,44 @@ body {
 }
 h1, h2, h3, p { margin: 0; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
-:focus-visible { outline: 3px solid #9A92F5; outline-offset: 2px; }
+:focus-visible { outline: 3px solid #93C5FD; outline-offset: 2px; }
 
-/* ---------- top bar ---------- */
+/* ---------- top bar / blue ribbon ---------- */
 .topbar {
   display: flex; align-items: center; justify-content: space-between; gap: 12px;
-  padding: 12px 22px; background: var(--surface); border-bottom: 1px solid var(--line);
+  padding: 12px 22px;
+  background: linear-gradient(90deg, var(--ribbon-from) 0%, var(--ribbon-to) 100%);
+  color: #FFFFFF;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow: 0 4px 16px rgba(29, 78, 216, 0.18);
 }
 .brand { display: flex; align-items: center; gap: 12px; }
 .logo {
-  width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center;
-  background: var(--primary); color: #fff; font-weight: 800; font-size: 20px;
+  width: 42px; height: 42px; border-radius: 12px; display: grid; place-items: center;
+  background: #FFFFFF; color: var(--ribbon-from); font-weight: 800; font-size: 20px;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.22);
+  flex: none;
 }
-.brand h1 { font-size: 1.15rem; font-weight: 700; letter-spacing: -0.01em; }
-.brand p { color: var(--muted); font-size: 0.85rem; }
+.brand h1 { font-size: 1.15rem; font-weight: 700; letter-spacing: -0.01em; color: #FFFFFF; }
+.brand p { color: rgba(255, 255, 255, 0.86); font-size: 0.85rem; }
 .top-actions { display: flex; align-items: center; gap: 10px; }
+.top-actions .btn.ghost {
+  color: #FFFFFF;
+  border-color: rgba(255, 255, 255, 0.35);
+  background: rgba(255, 255, 255, 0.08);
+}
+.top-actions .btn.ghost:hover {
+  background: rgba(255, 255, 255, 0.18);
+  border-color: #FFFFFF;
+  color: #FFFFFF;
+}
 .pills { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
-.pill { font-size: 0.75rem; padding: 3px 9px; border-radius: 999px; font-weight: 600; }
-.pill.ok { background: var(--mint-soft); color: #0A7664; }
-.pill.warn { background: var(--amber-soft); color: #8A5A00; }
+.pill {
+  font-size: 0.75rem; padding: 3px 10px; border-radius: 999px; font-weight: 600;
+  background: var(--ribbon-pill-bg); color: #FFFFFF; border: 1px solid var(--ribbon-pill-border);
+}
+.pill.ok { background: rgba(16, 185, 129, 0.22); color: #ECFDF5; border-color: rgba(167, 243, 208, 0.45); }
+.pill.warn { background: rgba(245, 158, 11, 0.24); color: #FFFBEB; border-color: rgba(253, 230, 138, 0.45); }
 
 /* ---------- layout ---------- */
 .layout { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) 340px; }
@@ -53,7 +76,7 @@ h1, h2, h3, p { margin: 0; }
   border: 1px solid var(--line); background: var(--surface); color: var(--ink); cursor: pointer;
   padding: 6px 12px; border-radius: 999px; font: inherit; font-size: 0.85rem;
 }
-.suggestions button:hover { border-color: var(--primary); color: var(--primary); }
+.suggestions button:hover { border-color: var(--ribbon-from); color: var(--ribbon-from); }
 .composer {
   display: flex; gap: 8px; align-items: center; background: var(--surface);
   border: 1px solid var(--line); border-radius: 16px; padding: 8px;
@@ -75,7 +98,7 @@ h1, h2, h3, p { margin: 0; }
 .btn.small { padding: 5px 10px; font-size: 0.82rem; }
 .btn.block { display: flex; width: 100%; }
 .btn[disabled] { opacity: 0.55; cursor: not-allowed; }
-.btn b { background: var(--primary); color: #fff; border-radius: 999px; padding: 0 7px; font-size: 0.78rem; }
+.btn b { background: #FFFFFF; color: var(--ribbon-to); border-radius: 999px; padding: 0 7px; font-size: 0.78rem; }
 
 /* ---------- messages ---------- */
 .msg { display: flex; margin-bottom: 16px; }
