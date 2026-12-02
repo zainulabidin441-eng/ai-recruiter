@@ -1,4 +1,4 @@
-# Zig Recruitbot
+# Recruitify
 
 A chatbot that helps recruiters find technical candidates in Pakistan.
 Type what you need in plain English, for example:
