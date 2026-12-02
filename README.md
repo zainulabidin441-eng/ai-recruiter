@@ -167,7 +167,4 @@ ai_recruiter/
 | `pip install` fails for `rapidocr-onnxruntime` | Use Python 3.10–3.12 (onnxruntime does not support 3.13 yet) |
 | Port 8000 already in use | Change `PORT` in `run.py` |
 
-## 7. Ideas if you have time left
 
-Better semantic matching with sentence-transformers, a LangGraph agent workflow, a dashboard of
-shortlist statistics, more sources (Stack Overflow, Kaggle), and a CV generator that formats a candidate profile as a PDF.
