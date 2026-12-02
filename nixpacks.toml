@@ -1,0 +1,8 @@
+[phases.setup]
+nixPkgs = ["python312", "xorg.libxcb"]
+
+[phases.install]
+cmds = [
+  "pip install -r requirements.txt",
+  "pip uninstall -y opencv-python"
+]
